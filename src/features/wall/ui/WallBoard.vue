@@ -3,7 +3,14 @@ import { Flag, RotateCcw } from 'lucide-vue-next';
 import type { Route } from '../../../shared/types';
 import HoldMarker from './HoldMarker.vue';
 
-defineProps<{ route: Route; states: Record<string, string>; locked: boolean; caption: string }>();
+defineProps<{
+  route: Route;
+  states: Record<string, string>;
+  locked: boolean;
+  caption: string;
+  badges?: Record<string, string>;
+  legend?: boolean;
+}>();
 defineEmits<{ choose: [id: string]; reset: [] }>();
 </script>
 
@@ -30,9 +37,16 @@ defineEmits<{ choose: [id: string]; reset: [] }>();
       <text x="73" y="518" class="wall-axis">起攀线</text>
       <slot />
       <HoldMarker v-for="hold in route.holds" :key="hold.id" :hold="hold" :state="states[hold.id] ?? 'idle'"
-        :finish="hold.id === route.finish" :locked="locked" @choose="$emit('choose', $event)" />
+        :badge="badges?.[hold.id]" :finish="hold.id === route.finish" :locked="locked"
+        @choose="$emit('choose', $event)" />
       <slot name="climber" />
     </svg>
+    <div v-if="legend" class="wall-legend" aria-label="奖牌赛岩点状态图例">
+      <span><i class="legend-dot checkpoint" /> 规定停稳点</span>
+      <span><i class="legend-dot registerable" /> 可登记</span>
+      <span><i class="legend-dot reposition" /> 仍需换位</span>
+      <span><i class="legend-dot registered" /> 已登记</span>
+    </div>
     <div class="wall-bottom"><Flag :size="15" /> <span>{{ caption }}</span></div>
   </section>
 </template>

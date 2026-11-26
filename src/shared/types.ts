@@ -49,6 +49,7 @@ export interface Preview {
 }
 
 export interface MoveRecord extends Preview {
+  uid?: string;
   before: Contacts;
   energyBefore: number;
   energyAfter: number;
@@ -59,5 +60,48 @@ export interface Attempt {
   routeId: string;
   result: 'success' | 'fall';
   moves: MoveRecord[];
+  at: number;
+  mode?: CompetitionMode;
+  eventKey?: string;
+  config?: MedalConfig;
+  registrations?: RegistrationRecord[];
+  qualified?: boolean;
+  missingCheckpointIds?: string[];
+  remainingEnergy?: number;
+}
+
+export type CompetitionMode = 'classic' | 'medal';
+
+export interface LoadReport extends Balance {
+  /** Vertical load share, rounded percentage points. */
+  forces: Record<Limb, number>;
+  /** Stamina drain allocated to each limb, rounded to one decimal. */
+  loads: Record<Limb, number>;
+  holdForces: Record<string, number>;
+  holdLoads: Record<string, number>;
+  primaryHolds: string[];
+  staminaCost: number;
+  allContact: boolean;
+  signature: string;
+}
+
+export interface MedalConfig {
+  eventKey: string;
+  routeId: string;
+  checkpointIds: string[];
+  minMargin: number;
+  createdAt: number;
+}
+
+export interface RegistrationRecord {
+  id: string;
+  /** Number of executed moves before this stop. */
+  afterMove: number;
+  checkpointId: string | null;
+  contacts: Contacts;
+  support: LoadReport;
+  cost: number;
+  energyBefore: number;
+  energyAfter: number;
   at: number;
 }
